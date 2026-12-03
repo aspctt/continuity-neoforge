@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- 1.21.1: Items and blocks without emissive textures are drawn with less work, thanks to Kek5chen
+
 ## [3.0.12] - 2026-11-18
 
 ### Fixed

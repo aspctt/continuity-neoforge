@@ -113,7 +113,6 @@ public class EmissiveBakedModel extends ForwardingBakedModel {
 
 		QuadCollector collector = container.emissiveQuadCollector;
 		MutableQuad workingQuad = container.emissiveWorkingQuad;
-		EmissiveSpriteApi emissiveSpriteApi = EmissiveSpriteApi.get();
 		collector.reset();
 
 		quadTransform.prepare(collector, state);
@@ -132,11 +131,10 @@ public class EmissiveBakedModel extends ForwardingBakedModel {
 						BakedQuad quad = quads.get(j);
 						collector.acceptVanilla(quad, cullFace, layer);
 
+						// Most quads have no emissive texture, so the sprite is checked before any vertex data is
+						// copied. It is the same sprite fromVanilla would take, so nothing else changes.
 						TextureAtlasSprite sprite = quad.getSprite();
-						if (sprite == null) {
-							continue;
-						}
-						TextureAtlasSprite emissiveSprite = emissiveSpriteApi.getEmissiveSprite(sprite);
+						TextureAtlasSprite emissiveSprite = getEmissiveSprite(sprite);
 						if (emissiveSprite == null) {
 							continue;
 						}
@@ -178,7 +176,7 @@ public class EmissiveBakedModel extends ForwardingBakedModel {
 
 	/**
 	 * Item rendering has no model data to hang results on, so the emissive copies are appended here instead. Quads
-	 * without an emissive part exit before any vertex data is copied.
+	 * without an emissive texture are skipped before any vertex data is copied.
 	 */
 	@Override
 	public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
@@ -188,25 +186,14 @@ public class EmissiveBakedModel extends ForwardingBakedModel {
 			return quads;
 		}
 
-		EmissiveSpriteApi emissiveSpriteApi = EmissiveSpriteApi.get();
+		// Most items have no emissive texture at all. Finding that out from the sprites alone, before the per-thread
+		// container is looked up, keeps the common case close to free.
 		int amount = quads.size();
-		int firstEmissiveIndex = -1;
-		TextureAtlasSprite firstSprite = null;
-		TextureAtlasSprite firstEmissiveSprite = null;
-		for (int i = 0; i < amount; i++) {
-			TextureAtlasSprite sprite = quads.get(i).getSprite();
-			if (sprite == null) {
-				continue;
-			}
-			TextureAtlasSprite emissiveSprite = emissiveSpriteApi.getEmissiveSprite(sprite);
-			if (emissiveSprite != null) {
-				firstEmissiveIndex = i;
-				firstSprite = sprite;
-				firstEmissiveSprite = emissiveSprite;
-				break;
-			}
+		int firstEmissiveIndex = 0;
+		while (firstEmissiveIndex < amount && getEmissiveSprite(quads.get(firstEmissiveIndex).getSprite()) == null) {
+			firstEmissiveIndex++;
 		}
-		if (firstEmissiveIndex < 0) {
+		if (firstEmissiveIndex == amount) {
 			return quads;
 		}
 
@@ -221,21 +208,17 @@ public class EmissiveBakedModel extends ForwardingBakedModel {
 		}
 
 		MutableQuad workingQuad = container.emissiveWorkingQuad;
+		// Room for the originals plus a copy of every quad from the first emissive one on, so the list never grows
 		List<BakedQuad> emissiveQuads = new ObjectArrayList<>(amount + (amount - firstEmissiveIndex));
 		emissiveQuads.addAll(quads);
 
 		quadTransform.prepare();
 		try {
-			workingQuad.fromVanilla(quads.get(firstEmissiveIndex), side);
-			emissiveQuads.add(quadTransform.transform(workingQuad, firstSprite, firstEmissiveSprite));
-
-			for (int i = firstEmissiveIndex + 1; i < amount; i++) {
+			// The quads before the first emissive one are already known to have none, so the loop starts there
+			for (int i = firstEmissiveIndex; i < amount; i++) {
 				BakedQuad quad = quads.get(i);
 				TextureAtlasSprite sprite = quad.getSprite();
-				if (sprite == null) {
-					continue;
-				}
-				TextureAtlasSprite emissiveSprite = emissiveSpriteApi.getEmissiveSprite(sprite);
+				TextureAtlasSprite emissiveSprite = getEmissiveSprite(sprite);
 				if (emissiveSprite == null) {
 					continue;
 				}
@@ -250,9 +233,9 @@ public class EmissiveBakedModel extends ForwardingBakedModel {
 		return emissiveQuads;
 	}
 
+	// The emissive counterpart of a texture, or null when it has none or there is no texture to begin with
 	@Nullable
-	private static TextureAtlasSprite getEmissiveSprite(MutableQuad quad) {
-		TextureAtlasSprite sprite = quad.sprite();
+	private static TextureAtlasSprite getEmissiveSprite(@Nullable TextureAtlasSprite sprite) {
 		if (sprite == null) {
 			return null;
 		}
@@ -271,12 +254,15 @@ public class EmissiveBakedModel extends ForwardingBakedModel {
 		protected boolean calculateDefaultLayer;
 		protected boolean isDefaultLayerSolid;
 
+		// Looks the sprites up from the quad itself. The model checks them before copying a quad and calls the overload
+		// below directly, so this one stays for anything that only has the quad.
 		public void transform(MutableQuad quad, RenderType layer) {
 			TextureAtlasSprite sprite = quad.sprite();
-			TextureAtlasSprite emissiveSprite = getEmissiveSprite(quad);
+			TextureAtlasSprite emissiveSprite = getEmissiveSprite(sprite);
 			if (emissiveSprite == null) {
 				return;
 			}
+
 			transform(quad, layer, sprite, emissiveSprite);
 		}
 
@@ -343,10 +329,11 @@ public class EmissiveBakedModel extends ForwardingBakedModel {
 	public static class EmissiveItemQuadTransform {
 		protected boolean active;
 
+		// Looks the sprites up from the quad itself, the same way as the block version above
 		@Nullable
 		public BakedQuad transform(MutableQuad quad) {
 			TextureAtlasSprite sprite = quad.sprite();
-			TextureAtlasSprite emissiveSprite = getEmissiveSprite(quad);
+			TextureAtlasSprite emissiveSprite = getEmissiveSprite(sprite);
 			if (emissiveSprite == null) {
 				return null;
 			}

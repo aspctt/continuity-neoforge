@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.13] - 2026-12-04
+
 ### Changed
 
 - 1.21.1: Items and blocks without emissive textures are drawn with less work, thanks to Kek5chen
@@ -121,7 +123,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 First release, a port of Continuity 3.0.0 to NeoForge for Minecraft 1.21.1.
 
-[Unreleased]: https://github.com/aspctt/continuity-neoforge/compare/3.0.12...HEAD
+[Unreleased]: https://github.com/aspctt/continuity-neoforge/compare/3.0.13...HEAD
+[3.0.13]: https://github.com/aspctt/continuity-neoforge/compare/3.0.12...3.0.13
 [3.0.12]: https://github.com/aspctt/continuity-neoforge/compare/3.0.11...3.0.12
 [3.0.11]: https://github.com/aspctt/continuity-neoforge/compare/3.0.10...3.0.11
 [3.0.10]: https://github.com/aspctt/continuity-neoforge/compare/3.0.9...3.0.10

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.15] - 2026-12-12
+
 ### Added
 
 - Minecraft 26.4 support, on NeoForge 26.4.0.1-beta or newer. The same file loads on later 26.4.x updates
@@ -140,7 +142,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 First release, a port of Continuity 3.0.0 to NeoForge for Minecraft 1.21.1.
 
-[Unreleased]: https://github.com/aspctt/continuity-neoforge/compare/3.0.14...HEAD
+[Unreleased]: https://github.com/aspctt/continuity-neoforge/compare/3.0.15...HEAD
+[3.0.15]: https://github.com/aspctt/continuity-neoforge/compare/3.0.14...3.0.15
 [3.0.14]: https://github.com/aspctt/continuity-neoforge/compare/3.0.13...3.0.14
 [3.0.13]: https://github.com/aspctt/continuity-neoforge/compare/3.0.12...3.0.13
 [3.0.12]: https://github.com/aspctt/continuity-neoforge/compare/3.0.11...3.0.12

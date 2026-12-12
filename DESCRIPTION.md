@@ -1,6 +1,6 @@
 # <p align="center" style="text-align: center;">Continuity (NeoForge)</p>
 
-<p align="center" style="text-align: center;"><img alt="Available for" src="https://img.shields.io/badge/Available_for-1.21.1_--_26.3-blue"> <img alt="Requires" src="https://img.shields.io/badge/Requires-Nothing-brightgreen"> <img alt="License" src="https://img.shields.io/badge/License-LGPL--3.0--only-red"></p>
+<p align="center" style="text-align: center;"><img alt="Available for" src="https://img.shields.io/badge/Available_for-1.21.1_--_26.4-blue"> <img alt="Requires" src="https://img.shields.io/badge/Requires-Nothing-brightgreen"> <img alt="License" src="https://img.shields.io/badge/License-LGPL--3.0--only-red"></p>
 
 <p align="center" style="text-align: center;"><img alt="Available for NeoForge" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/neoforge_vector.svg"> <img alt="Won't support Forge" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/unsupported/forge_vector.svg"></p>
 
@@ -44,6 +44,7 @@ Each Minecraft version below has its own file, and each file needs NeoForge from
 - **26.1, 26.1.1 and 26.1.2** --> one shared file, NeoForge 26.1.0 or newer
 - **26.2** --> NeoForge 26.2.0 or newer
 - **26.3** --> NeoForge 26.3.0 or newer
+- **26.4** --> NeoForge 26.4.0 or newer, also for later 26.4.x updates
 
 1.21.2 to 1.21.10 got a single release, 3.0.2, and stay on it.
 

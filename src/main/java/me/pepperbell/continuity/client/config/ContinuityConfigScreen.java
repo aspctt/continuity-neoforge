@@ -77,10 +77,17 @@ public class ContinuityConfigScreen extends Screen {
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 		guiGraphics.drawCenteredString(font, title, width / 2, 30, TITLE_COLOR);
 	}
-	//?} else {
+	//?} elif <26.4 {
 	/*@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+		graphics.centeredText(font, title, width / 2, 30, TITLE_COLOR);
+	}
+	*///?} else {
+	/*// 26.4 keeps the mouse position and the partial tick on the graphics instead of passing them along.
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.centeredText(font, title, width / 2, 30, TITLE_COLOR);
 	}
 	*///?}

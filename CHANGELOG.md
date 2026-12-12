@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Minecraft 26.4 support, on NeoForge 26.4.0.1-beta or newer. The same file loads on later 26.4.x updates
+
 ### Fixed
 
 - 26.2 and 26.3: The world turning invisible after changing an option on Continuity's settings screen without Sodium installed

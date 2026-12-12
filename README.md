@@ -1,7 +1,7 @@
 # <p align=center style="text-align: center;"> Continuity (NeoForge) </p>
 
 <p align="center" style="text-align: center;">
-	<img alt="Available for" src="https://img.shields.io/badge/Available_for-1.21.1_--_26.3-blue">
+	<img alt="Available for" src="https://img.shields.io/badge/Available_for-1.21.1_--_26.4-blue">
 	<img alt="Requires" src="https://img.shields.io/badge/Requires-Nothing-brightgreen">
 	<img alt="License" src="https://img.shields.io/badge/License-LGPL--3.0--only-red">
 </p>
@@ -24,7 +24,7 @@
 Continuity makes resource packs that use OptiFine's connected textures, emissive textures and custom block layers
 work without OptiFine. This is a port of [PepperCode1's Continuity](https://github.com/PepperCode1/Continuity) that
 runs on NeoForge directly, without the Sinytra Connector and Fabric API that upstream's NeoForge files run under. It
-is client side only, built with ModDevGradle against official mappings, and covers 1.21.1, 1.21.11 and 26.1 to 26.3.
+is client side only, built with ModDevGradle against official mappings, and covers 1.21.1, 1.21.11 and 26.1 to 26.4.
 
 A pack describes each connected texture in a `.properties` file under its `optifine/ctm` folder. The built-in Default
 Connected Textures pack joins black stained glass with this one:
@@ -55,6 +55,7 @@ There are no other dependencies.
 | `+26.1.2` | 26.1, 26.1.1 and 26.1.2 | 26.1.0 or newer |
 | `+26.2` | 26.2 | 26.2.0 or newer |
 | `+26.3` | 26.3 | 26.3.0 or newer |
+| `+26.4` | 26.4 and later 26.4.x updates | 26.4.0 or newer |
 
 1.21.2 to 1.21.10 had one release, 3.0.2, and stay on it.
 
@@ -134,14 +135,17 @@ everything that gets published.
 | 26.1 | 26.1, 26.1.1 and 26.1.2 | 26.1.2.103 | block state model |
 | 26.2 | 26.2 | 26.2.0.76 | block state model |
 | 26.3 | 26.3 | 26.3.0.12-beta | block state model |
+| 26.4 | 26.4.x | 26.4.0.21-beta | block state model |
 
 Every target starts with all mixins applied and both built-in packs registered, parses the Default Connected Textures
 pack into the same 42 quad processors with no errors of Continuity's own, and has been seen rendering connected
 textures in game. The 26.3 target is still built against a beta from before NeoForge 26.3 left beta at 26.3.0.76.
 
-The 26.1 target is the only one covering more than a single version. Nothing in this mod tells 26.1, 26.1.1 and
+The 26.1 and 26.4 targets are the two covering more than a single version. Nothing in this mod tells 26.1, 26.1.1 and
 26.1.2 apart. All three compile to byte identical classes, every injection point resolves against each, and they
-share a resource pack format.
+share a resource pack format. The 26.4 jar accepts the rest of its line before any of it is out, going by the 26.4.1
+release candidate, which changes nothing this mod uses. Each update is added to `release_minecraft_versions` once it is
+out and has been checked, since the portals only take versions that exist.
 
 Bands A and B keep one target each, which is enough to keep all three code paths compiled and checked. The directives
 in the source still name the versions in between, because that is where the changes they guard landed, so a target
@@ -188,7 +192,7 @@ version. That splits the range into three bands rather than one gradient:
 |---|---|---|---|
 | A | 1.21 to 1.21.4 | `BakedModel` and model data | 1.21.1 |
 | B | 1.21.5 to 1.21.11 | `BlockStateModel` and block model parts | 1.21.11 |
-| C | 26.1 to 26.3 | `BlockStateModel`, reworked again | 26.1, 26.2 and 26.3 |
+| C | 26.1 to 26.4 | `BlockStateModel`, reworked again | 26.1, 26.2, 26.3 and 26.4 |
 
 Within a band the differences are small enough for `//?` directives, and across one they are not, so bands A and B
 each have a model layer of their own under `client/model/`, `bakedmodel` and `blockstatemodel`, while band C reuses

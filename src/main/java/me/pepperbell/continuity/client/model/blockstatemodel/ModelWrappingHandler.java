@@ -64,6 +64,10 @@ public class ModelWrappingHandler {
 			return null;
 		}
 
+		if (ForeignModelFilter.drawsAnotherBlock(model, state.getBlock())) {
+			return model;
+		}
+
 		boolean wrapCtm = this.wrapCtm;
 		boolean wrapEmissive = this.wrapEmissive;
 		if (ForeignModelFilter.isForeign(model) && !ForeignModelFilter.takesAppearance(state.getBlock())) {

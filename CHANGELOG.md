@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - 1.21.11, 26.1, 26.2 and 26.3: Trapdoors, felled trees and dynamic lights taking far too long to change on screen while terrain was still loading, since connected textures were also worked out for faces nobody can see
+- 1.21.1 and 26.1: Stairs, slabs, fences and plants turning invisible under snow with Snow! Real Magic! installed. They are drawn without connected textures while covered
 
 ## [3.0.13] - 2026-12-04
 

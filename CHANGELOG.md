@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.14] - 2026-12-12
+
 ### Fixed
 
 - 1.21.11, 26.1, 26.2 and 26.3: Trapdoors, felled trees and dynamic lights taking far too long to change on screen while terrain was still loading, since connected textures were also worked out for faces nobody can see
@@ -128,7 +130,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 First release, a port of Continuity 3.0.0 to NeoForge for Minecraft 1.21.1.
 
-[Unreleased]: https://github.com/aspctt/continuity-neoforge/compare/3.0.13...HEAD
+[Unreleased]: https://github.com/aspctt/continuity-neoforge/compare/3.0.14...HEAD
+[3.0.14]: https://github.com/aspctt/continuity-neoforge/compare/3.0.13...3.0.14
 [3.0.13]: https://github.com/aspctt/continuity-neoforge/compare/3.0.12...3.0.13
 [3.0.12]: https://github.com/aspctt/continuity-neoforge/compare/3.0.11...3.0.12
 [3.0.11]: https://github.com/aspctt/continuity-neoforge/compare/3.0.10...3.0.11

@@ -122,20 +122,23 @@ public class EmissiveBlockStateModel extends ForwardingBlockStateModel {
 				List<BakedQuad> quads = part.getQuads(cullFace);
 				int amount = quads.size();
 				for (int j = 0; j < amount; j++) {
-					workingQuad.fromVanilla(quads.get(j), cullFace);
+					BakedQuad quad = quads.get(j);
 
-					TextureAtlasSprite sprite = workingQuad.sprite();
+					// Most quads have no emissive texture, so the sprite is checked before any vertex data is copied.
+					TextureAtlasSprite sprite = getSprite(quad);
 					TextureAtlasSprite emissiveSprite = sprite == null ? null : EmissiveSpriteApi.get().getEmissiveSprite(sprite);
 					if (emissiveSprite == null) {
 						continue;
 					}
+
+					workingQuad.fromVanilla(quad, cullFace);
 
 					// An emissive layer drawn over a solid one has to be at least cutout, or the alpha in the
 					// emissive texture is ignored and the whole face lights up.
 					//? if <26.1 {
 					BlendMode blendMode = BlendMode.fromLayer(layer);
 					//?} else
-					//BlendMode blendMode = BlendMode.fromLayer(quads.get(j).materialInfo().layer());
+					//BlendMode blendMode = BlendMode.fromLayer(quad.materialInfo().layer());
 					RenderMaterial emissiveMaterial;
 					if (blendMode == BlendMode.DEFAULT || blendMode == BlendMode.SOLID) {
 						emissiveMaterial = CUTOUT_MIPPED_EMISSIVE_MATERIAL;

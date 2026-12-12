@@ -28,6 +28,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.neoforged.neoforge.common.util.TriState;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -111,6 +112,13 @@ public class CtmBlockStateModel extends ForwardingBlockStateModel {
 	private QuadCollection process(BlockAndTintGetter level, BlockPos pos, BlockState state, BlockState appearanceState, RandomSource random, List<BlockModelPart> sourceParts, ModelObjectsContainer container, CtmQuadTransform quadTransform) {
 		Function<TextureAtlasSprite, QuadProcessors.Slice> sliceFunc = getSliceFunc(appearanceState);
 
+		// Most blocks in a section are buried or use no connected texture, so they are done here, before anything
+		// is copied.
+		int processedFaces = findProcessedFaces(level, pos, state, sourceParts, sliceFunc);
+		if (processedFaces == 0) {
+			return null;
+		}
+
 		long seed = state.getSeed(pos);
 		Supplier<RandomSource> randomSupplier = () -> {
 			random.setSeed(seed);
@@ -121,7 +129,7 @@ public class CtmBlockStateModel extends ForwardingBlockStateModel {
 		MutableQuad workingQuad = container.workingQuad;
 		collector.reset();
 
-		quadTransform.prepare(level, appearanceState, state, pos, randomSupplier, false, sliceFunc);
+		quadTransform.prepare(level, appearanceState, state, pos, randomSupplier, sliceFunc);
 
 		boolean processedAnything = false;
 		try {
@@ -133,14 +141,21 @@ public class CtmBlockStateModel extends ForwardingBlockStateModel {
 
 				for (int i = 0; i <= DIRECTIONS.length; i++) {
 					Direction cullFace = i == DIRECTIONS.length ? null : DIRECTIONS[i];
+					boolean isProcessed = (processedFaces & 1 << i) != 0;
 
 					List<BakedQuad> quads = part.getQuads(cullFace);
 					int amount = quads.size();
 					for (int j = 0; j < amount; j++) {
 						BakedQuad quad = quads.get(j);
-						workingQuad.fromVanilla(quad, cullFace);
 
-						if (quadTransform.transform(workingQuad)) {
+						if (isProcessed) {
+							workingQuad.fromVanilla(quad, cullFace);
+
+							if (!quadTransform.transform(workingQuad)) {
+								processedAnything = true;
+								continue;
+							}
+
 							if (workingQuad.isDirty()) {
 								//? if <26.1 {
 								collector.acceptVanilla(workingQuad.toBakedQuad(), workingQuad.cullFace(), part.getRenderType(state));
@@ -149,15 +164,16 @@ public class CtmBlockStateModel extends ForwardingBlockStateModel {
 								collector.acceptVanilla(bakedQuad, workingQuad.cullFace(), bakedQuad.materialInfo().layer());
 								*///?}
 								processedAnything = true;
-							} else {
-								//? if <26.1 {
-								collector.acceptVanilla(quad, cullFace, part.getRenderType(state));
-								//?} else
-								//collector.acceptVanilla(quad, cullFace, quad.materialInfo().layer());
+								continue;
 							}
-						} else {
-							processedAnything = true;
 						}
+
+						// Faces that were not processed are handed on as they are, hidden ones included. The renderer
+						// has the last word on what it culls, so nothing can go missing if the two ever disagree.
+						//? if <26.1 {
+						collector.acceptVanilla(quad, cullFace, part.getRenderType(state));
+						//?} else
+						//collector.acceptVanilla(quad, cullFace, quad.materialInfo().layer());
 					}
 				}
 			}
@@ -179,6 +195,56 @@ public class CtmBlockStateModel extends ForwardingBlockStateModel {
 		}
 
 		return collector.build();
+	}
+
+	/**
+	 * Finds the faces that are worth running the processors on.
+	 *
+	 * <p>NeoForge does not tell a model which faces the renderer is about to cull, so the check is made here as well.
+	 * Without it the processors ran on every buried face, which made sections several times slower to build. Sodium
+	 * builds terrain before it gets to low priority changes, such as an opened trapdoor or a moved dynamic light, so
+	 * those stayed on screen as they were until the whole backlog was through.
+	 *
+	 * @return one bit for each face in {@link #DIRECTIONS}, followed by one for the quads that have no cull face
+	 */
+	private static int findProcessedFaces(BlockAndTintGetter level, BlockPos pos, BlockState state, List<BlockModelPart> sourceParts, Function<TextureAtlasSprite, QuadProcessors.Slice> sliceFunc) {
+		boolean useManualCulling = ContinuityConfig.INSTANCE.useManualCulling.get();
+		BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
+
+		int processedFaces = 0;
+		for (int i = 0; i <= DIRECTIONS.length; i++) {
+			Direction cullFace = i == DIRECTIONS.length ? null : DIRECTIONS[i];
+			if (!hasProcessors(sourceParts, cullFace, sliceFunc)) {
+				continue;
+			}
+
+			if (useManualCulling && cullFace != null) {
+				neighborPos.setWithOffset(pos, cullFace);
+				if (!Block.shouldRenderFace(level, pos, state, level.getBlockState(neighborPos), cullFace)) {
+					continue;
+				}
+			}
+
+			processedFaces |= 1 << i;
+		}
+		return processedFaces;
+	}
+
+	// Whether any quad on the face uses a texture that a processor applies to. Later passes only run when a processor
+	// in the first one asks for them, so the first pass is all there is to check.
+	private static boolean hasProcessors(List<BlockModelPart> sourceParts, @Nullable Direction cullFace, Function<TextureAtlasSprite, QuadProcessors.Slice> sliceFunc) {
+		int partCount = sourceParts.size();
+		for (int p = 0; p < partCount; p++) {
+			List<BakedQuad> quads = sourceParts.get(p).getQuads(cullFace);
+			int amount = quads.size();
+			for (int j = 0; j < amount; j++) {
+				TextureAtlasSprite sprite = getSprite(quads.get(j));
+				if (sprite != null && sliceFunc.apply(sprite).processors().length > 0) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	protected Function<TextureAtlasSprite, QuadProcessors.Slice> getSliceFunc(BlockState state) {
@@ -209,7 +275,6 @@ public class CtmBlockStateModel extends ForwardingBlockStateModel {
 		protected BlockState state;
 		protected BlockPos pos;
 		protected Supplier<RandomSource> randomSupplier;
-		protected boolean useManualCulling;
 		protected Function<TextureAtlasSprite, QuadProcessors.Slice> sliceFunc;
 
 		protected boolean active;
@@ -256,13 +321,12 @@ public class CtmBlockStateModel extends ForwardingBlockStateModel {
 			return active;
 		}
 
-		public void prepare(BlockAndTintGetter blockView, BlockState appearanceState, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, boolean useManualCulling, Function<TextureAtlasSprite, QuadProcessors.Slice> sliceFunc) {
+		public void prepare(BlockAndTintGetter blockView, BlockState appearanceState, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, Function<TextureAtlasSprite, QuadProcessors.Slice> sliceFunc) {
 			this.blockView = blockView;
 			this.appearanceState = appearanceState;
 			this.state = state;
 			this.pos = pos;
 			this.randomSupplier = randomSupplier;
-			this.useManualCulling = useManualCulling;
 			this.sliceFunc = sliceFunc;
 
 			active = true;
@@ -276,7 +340,6 @@ public class CtmBlockStateModel extends ForwardingBlockStateModel {
 			state = null;
 			pos = null;
 			randomSupplier = null;
-			useManualCulling = false;
 			sliceFunc = null;
 
 			active = false;

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- 1.21.11, 26.1, 26.2 and 26.3: Trapdoors, felled trees and dynamic lights taking far too long to change on screen while terrain was still loading, since connected textures were also worked out for faces nobody can see
+
 ## [3.0.13] - 2026-12-04
 
 ### Changed

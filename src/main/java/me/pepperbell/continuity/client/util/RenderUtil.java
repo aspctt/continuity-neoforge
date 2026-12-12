@@ -8,6 +8,8 @@ import me.pepperbell.continuity.client.render.MaterialFinder;
 import me.pepperbell.continuity.client.render.RenderMaterial;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColors;
+//? if >=26.1
+//import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.chunk.RenderChunkRegion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -31,8 +33,14 @@ public final class RenderUtil {
 		}
 		//? if <26.1 {
 		return 0xFF000000 | getBlockColors().getColor(state, blockView, pos, tintIndex);
-		//?} else
-		//return 0xFF000000 | getBlockColors().getTintSource(state, tintIndex).colorInWorld(state, blockView, pos);
+		//?} else {
+		/*// A pack can name any block and index, and from 26.1 one without a tint has no source instead of a plain color.
+		BlockTintSource tintSource = getBlockColors().getTintSource(state, tintIndex);
+		if (tintSource == null) {
+			return -1;
+		}
+		return 0xFF000000 | tintSource.colorInWorld(state, blockView, pos);
+		*///?}
 	}
 
 	public static RenderMaterial findOverlayMaterial(BlendMode blendMode, @Nullable BlockState tintBlock) {

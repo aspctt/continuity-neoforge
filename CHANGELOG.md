@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- 26.2 and 26.3: The world turning invisible after changing an option on Continuity's settings screen without Sodium installed
+- 26.1, 26.2 and 26.3: A crash when a resource pack's overlay took its tint from a block that has none
+- 1.21.11, 26.1, 26.2 and 26.3: The title missing from Continuity's settings screen
+
 ## [3.0.14] - 2026-12-12
 
 ### Fixed

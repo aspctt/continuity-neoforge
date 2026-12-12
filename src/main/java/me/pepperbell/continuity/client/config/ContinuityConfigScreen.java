@@ -17,6 +17,9 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 public class ContinuityConfigScreen extends Screen {
+	// Opaque white. The alpha has to be spelled out, because text without any is skipped from 1.21.6 on.
+	private static final int TITLE_COLOR = 0xFFFFFFFF;
+
 	private final Screen parent;
 	private final ContinuityConfig config;
 
@@ -72,13 +75,13 @@ public class ContinuityConfigScreen extends Screen {
 	@Override
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
-		guiGraphics.drawCenteredString(font, title, width / 2, 30, 0xFFFFFF);
+		guiGraphics.drawCenteredString(font, title, width / 2, 30, TITLE_COLOR);
 	}
 	//?} else {
 	/*@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-		graphics.centeredText(font, title, width / 2, 30, 0xFFFFFF);
+		graphics.centeredText(font, title, width / 2, 30, TITLE_COLOR);
 	}
 	*///?}
 
@@ -183,11 +186,9 @@ public class ContinuityConfigScreen extends Screen {
 					//? if <26.2 {
 					Minecraft.getInstance().levelRenderer.allChanged();
 					//?} else {
-					/*// 26.2 asks for the state the rebuild needs rather than reaching for it itself.
-					Minecraft client = Minecraft.getInstance();
-					if (client.level != null) {
-						client.levelRenderer.invalidateCompiledGeometry(client.level, client.options, client.gameRenderer.mainCamera(), client.getBlockColors());
-					}
+					/*// 26.2 moved the record of which sections need building out of the renderer. Asking only the renderer
+					// throws the terrain away with every section still marked as built, so the world stays empty.
+					Minecraft.getInstance().levelExtractor.allChanged();
 					*///?}
 				}
 			};
